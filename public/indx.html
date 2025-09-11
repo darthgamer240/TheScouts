@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ChowNow</title>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+  <style>
+    button {
+      margin-left: 10px;
+      border-radius: 20px;
+      outline: none;
+      border: solid purple 2px;
+      padding: 10px;
+      background-color: purple;
+      text-align: center;
+      color: white;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      text-align: center;
+    }
+    .tab-content {
+      display: none;
+      margin-top: 20px;
+    }
+    .active {
+      display: block;
+    }
+    .menu-section {
+      margin-top: 20px;
+    }
+    .item-list {
+      margin-bottom: 15px;
+    }
+    input[type=number] {
+      width: 60px;
+      margin-left: 10px;
+    }
+    .section-title {
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 1.2em;
+    }
+    ul {
+      list-style: none;
+      padding-left: 0;
+    }
+    li {
+      padding: 4px 0;
+    }
+    .veg {
+      color: green;
+    }
+    .nonveg {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <h1>ChowNow</h1>
+  <br />
+  <button onclick="showTab('mess')">Mess</button>
+  <button onclick="showTab('canteen')">Canteen</button>
+  <button onclick="showTab('shop')">Shop</button>
+
+  <!-- MESS TAB -->
+  <div id="mess" class="tab-content">
+    <h2>Mess</h2>
+    <button onclick="showMessMenu('veg')">Veg</button>
+    <button onclick="showMessMenu('nonveg')">Non-Veg</button>
+    <button onclick="showMessMenu('special')">Special</button>
+
+    <div id="veg" class="menu-section"></div>
+    <div id="nonveg" class="menu-section"></div>
+    <div id="special" class="menu-section"></div>
+  </div>
+
+  <div id="canteen" class="tab-content">
+    <h2>Canteen Menu</h2>
+    <div id="canteenMenu" class="menu-section"></div>
+    <h3>Total: ₹<span id="canteenTotal">0</span></h3>
+  </div>
+
+  <div id="shop" class="tab-content">
+    <h2>Shop</h2>
+    <input type="text" placeholder="Search item..." onkeyup="filterShopItems(this.value)" />
+    <div id="shopItems" class="menu-section"></div>
+    <h3>Total: ₹<span id="shopTotal">0</span></h3>
+  </div>
+
+  <div id="checkoutForm" style="display:none; margin-top: 20px;">
+    <form onsubmit="sendData(event)">
+      <label for="name">Name:</label>
+      <input type="text" id="name" name="name" /><br /><br />
+
+      <label for="address">Address:</label>
+      <input type="text" id="address" name="address" /><br /><br />
+
+      <label for="phone">Phone No:</label>
+      <input type="tel" id="phone" name="phone" /><br /><br />
+
+      <label for="email">Email:</label>
+      <input type="email" id="email" name="email" /><br /><br />
+
+      <button type="submit">Checkout</button>
+    </form>
+  </div>
+
+  <script>
+    function showTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach((tab) => tab.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+
+      const checkoutForm = document.getElementById('checkoutForm');
+      if (tabName === 'canteen' || tabName === 'shop') {
+        checkoutForm.style.display = 'block';
+      } else {
+        checkoutForm.style.display = 'none';
+      }
+    }
+
+    function showMessMenu(type) {
+      const weeklyMenus = {
+        veg: [
+          "Monday: <span class='veg'>Paneer Butter Masala, Dal, Rice</span>",
+          "Tuesday: <span class='veg'>Chole, Roti, Salad</span>",
+          "Wednesday: <span class='veg'>Mix Veg Curry, Rice</span>",
+          "Thursday: <span class='veg'>Veg Biryani, Curd</span>",
+          "Friday: <span class='veg'>Rajma, Rice, Roti</span>",
+          "Saturday: <span class='veg'>Palak Paneer, Rice</span>",
+          "Sunday: <span class='veg'>Veg Pulao, Raita</span>",
+        ],
+        nonveg: [
+          "Monday: <span class='nonveg'>Chicken Curry, Rice</span>",
+          "Tuesday: <span class='nonveg'>Egg Masala, Roti</span>",
+          "Wednesday: <span class='nonveg'>Fish Fry, Dal</span>",
+          "Thursday: <span class='nonveg'>Chicken Biryani, Salad</span>",
+          "Friday: <span class='nonveg'>Mutton Curry, Rice</span>",
+          "Saturday: <span class='nonveg'>Butter Chicken, Naan</span>",
+          "Sunday: <span class='nonveg'>Chicken 65, Fried Rice</span>",
+        ],
+        special: [
+          "Monday: <span class='veg'>Paneer</span> + <span class='nonveg'>Chicken Biryani</span>",
+          "Tuesday: <span class='nonveg'>Egg Curry</span> + <span class='veg'>Mix Veg</span>",
+          "Wednesday: <span class='nonveg'>Fish Fry</span> + <span class='veg'>Dal Makhani</span>",
+          "Thursday: <span class='nonveg'>Mutton</span> + <span class='veg'>Paneer Butter Masala</span>",
+          "Friday: <span class='nonveg'>Chicken 65</span> + <span class='veg'>Rajma</span>",
+          "Saturday: <span class='nonveg'>Butter Chicken</span> + <span class='veg'>Palak Paneer</span>",
+          "Sunday: <span class='nonveg'>Chicken Korma</span> + <span class='veg'>Veg Pulao</span>",
+        ],
+      };
+
+      ['veg', 'nonveg', 'special'].forEach((t) => {
+        document.getElementById(t).innerHTML = '';
+      });
+
+      const list = document.createElement('ul');
+      weeklyMenus[type].forEach((day) => {
+        const li = document.createElement('li');
+        li.innerHTML = day;
+        list.appendChild(li);
+      });
+
+      document.getElementById(type).appendChild(list);
+    }
+
+    const canteenItems = [
+      { name: 'Chicken Puff', price: 30 },
+      { name: 'Veg Puff', price: 20 },
+      { name: 'Samosa', price: 15 },
+      { name: 'Veg Sandwich', price: 35 },
+      { name: 'Grilled Sandwich', price: 45 },
+      { name: 'Burger', price: 50 },
+      { name: 'Fries', price: 30 },
+      { name: 'Paneer Roll', price: 45 },
+      { name: 'Egg Roll', price: 40 },
+      { name: 'Chicken Roll', price: 55 },
+      { name: 'Tea', price: 10 },
+      { name: 'Coffee', price: 15 },
+      { name: 'Soft Drink', price: 25 },
+      { name: 'Muffin', price: 35 },
+      { name: 'Pastry', price: 40 },
+      { name: 'Pizza Slice', price: 60 },
+      { name: 'Maggi', price: 30 },
+      { name: 'Idli', price: 25 },
+      { name: 'Dosa', price: 35 },
+      { name: 'Upma', price: 20 },
+    ];
+
+    const canteenDiv = document.getElementById('canteenMenu');
+    canteenItems.forEach((item) => {
+      const container = document.createElement('div');
+      container.className = 'item-list';
+      container.innerHTML = `
+        ${item.name} - ₹${item.price}
+        <input type="number" min="0" value="0" onchange="updateCanteenTotal()"
+               data-price="${item.price}" data-name="${item.name}">
+      `;
+      canteenDiv.appendChild(container);
+    });
+
+    function updateCanteenTotal() {
+      const inputs = document.querySelectorAll('#canteenMenu input');
+      let total = 0;
+      inputs.forEach((input) => {
+        total += input.value * input.dataset.price;
+      });
+      document.getElementById('canteenTotal').innerText = total;
+    }
+
+    const list = ['Burger', 'Sandwich', 'Chips', 'Coke', 'Silk', 'Cupcake', 'Pastry', 'Hotdog', 'Kurkure', 'Lays'];
+    const price = [50, 30, 50, 20, 90, 30, 50, 50, 20, 20];
+    const shopItems = Array.from({ length: 10 }, (_, i) => ({
+      name: list[i],
+      price: price[i],
+    }));
+
+    const shopDiv = document.getElementById('shopItems');
+
+    function renderShopItems(filter = '') {
+      shopDiv.innerHTML = '';
+      shopItems
+        .filter((item) => item.name.toLowerCase().includes(filter.toLowerCase()))
+        .forEach((item) => {
+          const container = document.createElement('div');
+          container.className = 'item-list';
+          container.innerHTML = `
+            ${item.name} - ₹${item.price}
+            <input type="number" min="0" value="0" onchange="updateShopTotal()"
+                   data-price="${item.price}" data-name="${item.name}">
+          `;
+          shopDiv.appendChild(container);
+        });
+    }
+
+    function filterShopItems(query) {
+      renderShopItems(query);
+    }
+
+    function updateShopTotal() {
+      const inputs = document.querySelectorAll('#shopItems input');
+      let total = 0;
+      inputs.forEach((input) => {
+        total += input.value * input.dataset.price;
+      });
+      document.getElementById('shopTotal').innerText = total;
+    }
+
+    // Initial render
+    renderShopItems();
+
+    // Updated sendData to include items and quantities
+    function sendData(event) {
+      event.preventDefault(); // Prevent page reload
+
+      let total = 0;
+      let orderedFrom = '';
+      let items = [];
+
+      if (document.getElementById('canteen').classList.contains('active')) {
+        total = document.getElementById('canteenTotal').innerText;
+        orderedFrom = 'Canteen';
+
+        // Grab all canteen inputs with qty > 0
+        const inputs = document.querySelectorAll('#canteenMenu input');
+        inputs.forEach((input) => {
+          const qty = parseInt(input.value);
+          if (qty > 0) {
+            items.push({
+              name: input.dataset.name,
+              quantity: qty,
+              price: parseFloat(input.dataset.price),
+              subtotal: qty * parseFloat(input.dataset.price)
+            });
+          }
+        });
+
+      } else if (document.getElementById('shop').classList.contains('active')) {
+        total = document.getElementById('shopTotal').innerText;
+        orderedFrom = 'Shop';
+
+        // Grab all shop inputs with qty > 0
+        const inputs = document.querySelectorAll('#shopItems input');
+        inputs.forEach((input) => {
+          const qty = parseInt(input.value);
+          if (qty > 0) {
+            items.push({
+              name: input.dataset.name,
+              quantity: qty,
+              price: parseFloat(input.dataset.price),
+              subtotal: qty * parseFloat(input.dataset.price)
+            });
+          }
+        });
+
+      } else {
+        alert('Please select Canteen or Shop before checkout.');
+        return;
+      }
+
+      if (items.length === 0) {
+        alert('Please select at least one item with quantity greater than 0!');
+        return;
+      }
+
+      const name = document.getElementById('name').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const email = document.getElementById('email').value.trim();
+
+      if (!name || !address || !phone || !email) {
+        alert('Please fill in all fields!');
+        return;
+      }
+
+      const data = {
+        name: name,
+        mobileno: phone,
+        address: address,
+        orderedFrom: orderedFrom,
+        mail: email,
+        total: total,
+        items: items,
+      };
+
+      fetch('http://localhost:3000/send', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      })
+        .then((res) => res.text())
+        .then((responseData) => {
+          alert('Order sent successfully!');
+          console.log(responseData);
+          // Reset form and inputs
+          document.querySelector('form').reset();
+
+          // Reset all quantities on the active tab to 0
+          if (orderedFrom === 'Canteen') {
+            document.querySelectorAll('#canteenMenu input').forEach(input => input.value = 0);
+            updateCanteenTotal();
+          } else if (orderedFrom === 'Shop') {
+            document.querySelectorAll('#shopItems input').forEach(input => input.value = 0);
+            updateShopTotal();
+          }
+        })
+        .catch((error) => {
+          alert('Error sending order: ' + error.message);
+          console.error(error);
+        });
+    }
+  </script>
+</body>
+</html>
